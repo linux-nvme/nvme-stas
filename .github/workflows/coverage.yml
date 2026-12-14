@@ -25,7 +25,7 @@ jobs:
   coverage:
     # Scheduled runs only upstream.
     if: github.event_name != 'schedule' || github.repository == 'linux-nvme/nvme-stas'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # A normal run takes about 6 minutes, and about 13 with a slow package
     # mirror. The step limits below catch a stall early; this one is the
     # backstop for anything they miss.
@@ -47,7 +47,7 @@ jobs:
       - name: "INSTALL: python packages"
         timeout-minutes: 10
         run: |
-          sudo apt-get install --yes --quiet python3-pip python3-wheel python3-systemd python3-pyudev python3-lxml python3-dasbus python3-gi python3-importlib-resources python3-pyfakefs
+          sudo apt-get install --yes --quiet python3-pip python3-wheel python3-systemd python3-pyudev python3-lxml python3-dasbus python3-gi python3-pyfakefs
 
       - name: "INSTALL: coverage test packages"
         timeout-minutes: 10
