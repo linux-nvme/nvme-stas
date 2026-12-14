@@ -122,4 +122,4 @@ The Avahi test requires `avahi-daemon` and `dbus` to be active; Meson skips it a
 
 ## Python Version Compatibility
 
-Code must remain compatible with **Python 3.6+**. This is enforced by `vermin` (configured in `test/vermin.conf`, target `3.6`). Excluded from vermin analysis: `importlib.resources` and `importlib_resources` (handled by the three-tier fallback in `stas.py`). Line length limit is **120** characters (configured in `pyproject.toml`).
+Code must remain compatible with **Python 3.9+**. This is enforced by `vermin` (configured in `test/vermin.conf` and `test/vermin-tools.conf`, target `3.9`). Line length limit is **120** characters (configured in `pyproject.toml`).
