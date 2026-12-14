@@ -15,7 +15,7 @@ def libnvme_sandbox():
     "meson test" runs each file in its own process, but pytest runs them all
     in one. The path must be under /tmp.
     '''
-    path = os.path.join(tempfile.gettempdir(), 'nvme-stas-test-%d' % os.getpid())
+    path = os.path.join(tempfile.gettempdir(), f'nvme-stas-test-{os.getpid()}')
     if not os.path.exists(path):
         os.makedirs(path)
         atexit.register(shutil.rmtree, path, ignore_errors=True)
@@ -217,7 +217,7 @@ class TestDcGiveupTimeout(unittest.TestCase):
 
     def _load(self, value):
         with open(self.fname, 'w') as f:
-            f.write('[%s]\ndc-giveup-timeout=%s\n' % (TestDcGiveupTimeout.SECTION, value))
+            f.write(f'[{TestDcGiveupTimeout.SECTION}]\ndc-giveup-timeout={value}\n')
         cnf = conf.SvcConf()
         cnf.set_conf_file(self.fname)
         return cnf
@@ -279,7 +279,7 @@ class TestEpcsdPollInterval(unittest.TestCase):
 
     def _load(self, value):
         with open(self.fname, 'w') as f:
-            f.write('[%s]\nepcsd-poll-interval-minutes=%s\n' % (TestEpcsdPollInterval.SECTION, value))
+            f.write(f'[{TestEpcsdPollInterval.SECTION}]\nepcsd-poll-interval-minutes={value}\n')
         cnf = conf.SvcConf()
         cnf.set_conf_file(self.fname)
         return cnf
@@ -307,7 +307,7 @@ class TestEpcsdPollInterval(unittest.TestCase):
 
     def test_the_default_is_fifteen_minutes(self):
         with open(self.fname, 'w') as f:
-            f.write('[%s]\n' % TestEpcsdPollInterval.SECTION)
+            f.write(f'[{TestEpcsdPollInterval.SECTION}]\n')
         cnf = conf.SvcConf()
         cnf.set_conf_file(self.fname)
         self.assertEqual(cnf.epcsd_poll_interval_sec, 900)

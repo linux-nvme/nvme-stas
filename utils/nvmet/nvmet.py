@@ -35,11 +35,7 @@ class Style:
 
 
 def _get_loaded_nvmet_modules():
-    try:
-        cp = subprocess.run('/usr/sbin/lsmod', capture_output=True, text=True)
-    except TypeError:
-        # For older Python versions that don't support "capture_output" or "text"
-        cp = subprocess.run('/usr/sbin/lsmod', stdout=subprocess.PIPE, universal_newlines=True)
+    cp = subprocess.run('/usr/sbin/lsmod', capture_output=True, text=True)
 
     if cp.returncode != 0 or not cp.stdout:
         return []
@@ -63,11 +59,7 @@ def _runcmd(cmd: list, quiet=False, capture_output=False):
     if args.dry_run:
         return
 
-    try:
-        cp = subprocess.run(cmd, capture_output=capture_output, text=True)
-    except TypeError:
-        # For older Python versions that don't support "capture_output" or "text"
-        cp = subprocess.run(cmd, stdout=subprocess.PIPE, universal_newlines=True)
+    cp = subprocess.run(cmd, capture_output=capture_output, text=True)
 
     return cp.stdout if capture_output else None
 
@@ -211,7 +203,7 @@ def _read_config(fname: str) -> dict:
 
 def _read_attr_from_file(fname: str) -> str:
     try:
-        with open(fname, 'r') as f:
+        with open(fname) as f:
             return f.read().strip('\n')
     except Exception as e:
         sys.exit(f'Error reading attribute. {e}')
@@ -428,10 +420,7 @@ def ls(args):
         'subsystems': list(subsystems.values()),
     }
 
-    if sys.version_info < (3, 8):
-        print(pprint.pformat(output, width=70))
-    else:
-        print(pprint.pformat(output, width=70, sort_dicts=False))
+    print(pprint.pformat(output, width=70, sort_dicts=False))
 
     print('')
 

@@ -25,17 +25,17 @@ DROPIN_SECRET = 'DHHC-1:00:ZHJvcGluLWhvc3Qtc2VjcmV0LTAxMjM0NTY3ODlhYmNkZWYwMTIzN
 
 DEFAULTS = (
     '[I/O Controller Defaults]\n'
-    'kxchap-secret  = %s\n'
+    f'kxchap-secret  = {DEFAULT_IOC_SECRET}\n'
     'ctrl-loss-tmo  = 900\n'
     '\n'
     '[Discovery Controller Defaults]\n'
-    'kxchap-secret  = %s\n' % (DEFAULT_IOC_SECRET, DEFAULT_DC_SECRET)
+    f'kxchap-secret  = {DEFAULT_DC_SECRET}\n'
 )
 SUB1_SECTION = (
     '[Subsystem]\n'
-    'nqn                = %s\n'
-    'kxchap-secret      = %s\n'
-    'kxchap-ctrl-secret = %s\n' % (SUB1, SECTION_SECRET, SECTION_CTRL_SECRET)
+    f'nqn                = {SUB1}\n'
+    f'kxchap-secret      = {SECTION_SECRET}\n'
+    f'kxchap-ctrl-secret = {SECTION_CTRL_SECRET}\n'
 )
 
 
@@ -135,12 +135,12 @@ class Test(unittest.TestCase):
     def test_host_identity_reaches_every_connection(self):
         cnf = self._load(
             '[Host]\n'
-            'hostnqn     = %s\n'
-            'hostid      = %s\n'
+            f'hostnqn     = {HOSTNQN}\n'
+            f'hostid      = {HOSTID}\n'
             'hostsymname = lab-host-01\n'
             '\n'
             '[Discovery Controller]\n'
-            'controller = transport=tcp;traddr=1.1.1.1;trsvcid=8009\n' % (HOSTNQN, HOSTID)
+            'controller = transport=tcp;traddr=1.1.1.1;trsvcid=8009\n'
         )
         dc = cnf.get_controllers(True)[0]
         self.assertEqual(dc['hostnqn'], HOSTNQN)
@@ -232,7 +232,7 @@ class Test(unittest.TestCase):
         self.assertEqual(cnf.discovered_params(True, SUB1, SYSTEM_HOSTNQN), {'kxchap-secret': DEFAULT_DC_SECRET})
 
     def test_an_empty_secret_in_the_section_resets_it(self):
-        cnf = self._load(DEFAULTS + '[Subsystem]\nnqn = %s\nkxchap-secret =\n' % SUB1)
+        cnf = self._load(DEFAULTS + f'[Subsystem]\nnqn = {SUB1}\nkxchap-secret =\n')
         self.assertEqual(cnf.discovered_params(False, SUB1, SYSTEM_HOSTNQN)['kxchap-secret'], '')
 
     def test_a_drop_in_persona_gets_its_own_section(self):
@@ -240,12 +240,12 @@ class Test(unittest.TestCase):
         section is for the drop-in's persona only, and the reverse.'''
         self._write_dropin(
             '[Host]\n'
-            'hostnqn = %s\n'
-            'hostid  = %s\n'
+            f'hostnqn = {DROPIN_HOSTNQN}\n'
+            f'hostid  = {DROPIN_HOSTID}\n'
             '\n'
             '[Subsystem]\n'
-            'nqn           = %s\n'
-            'kxchap-secret = %s\n' % (DROPIN_HOSTNQN, DROPIN_HOSTID, SUB1, DROPIN_SECRET)
+            f'nqn           = {SUB1}\n'
+            f'kxchap-secret = {DROPIN_SECRET}\n'
         )
         cnf = self._load(DEFAULTS + SUB1_SECTION)
         self.assertEqual(cnf.discovered_params(False, SUB1, DROPIN_HOSTNQN)['kxchap-secret'], DROPIN_SECRET)
@@ -253,13 +253,13 @@ class Test(unittest.TestCase):
         self.assertEqual(cnf.discovered_params(False, SUB1, SYSTEM_HOSTNQN)['kxchap-secret'], SECTION_SECRET)
 
     def test_the_top_level_persona_is_found_by_its_hostnqn(self):
-        cnf = self._load('[Host]\nhostnqn = %s\nhostid = %s\n\n' % (HOSTNQN, HOSTID) + DEFAULTS + SUB1_SECTION)
+        cnf = self._load(f'[Host]\nhostnqn = {HOSTNQN}\nhostid = {HOSTID}\n\n' + DEFAULTS + SUB1_SECTION)
         self.assertEqual(cnf.discovered_params(False, SUB1, HOSTNQN)['kxchap-secret'], SECTION_SECRET)
 
     def test_another_host_identity_gets_no_secret(self):
         '''A host NQN no file has, while the top-level file names its own: the
         top-level defaults may apply to it, the secrets may not.'''
-        cnf = self._load('[Host]\nhostnqn = %s\nhostid = %s\n\n' % (HOSTNQN, HOSTID) + DEFAULTS + SUB1_SECTION)
+        cnf = self._load(f'[Host]\nhostnqn = {HOSTNQN}\nhostid = {HOSTID}\n\n' + DEFAULTS + SUB1_SECTION)
         self.assertEqual(cnf.discovered_params(False, SUB1, SYSTEM_HOSTNQN), {'ctrl-loss-tmo': 900})
 
     def test_the_answers_are_kept_until_a_reload(self):
@@ -278,7 +278,7 @@ class Test(unittest.TestCase):
         self.assertEqual(cnf.discovered_params(False, SUB1, SYSTEM_HOSTNQN)['kxchap-secret'], SECTION_SECRET)
 
         # Two sections with one NQN and different secrets: rejected.
-        self._write(DEFAULTS + SUB1_SECTION + '[Subsystem]\nnqn = %s\nkxchap-secret = %s\n' % (SUB1, DROPIN_SECRET))
+        self._write(DEFAULTS + SUB1_SECTION + f'[Subsystem]\nnqn = {SUB1}\nkxchap-secret = {DROPIN_SECRET}\n')
         with self.assertLogs(level='ERROR'):
             self.assertFalse(cnf.reload())
         self.assertEqual(cnf.discovered_params(False, SUB1, SYSTEM_HOSTNQN)['kxchap-secret'], SECTION_SECRET)
@@ -287,10 +287,10 @@ class Test(unittest.TestCase):
         '''Edited into something libnvme rejects since the last reload: the
         last defaults read apply, without their secrets.'''
         cnf = self._load(DEFAULTS + SUB1_SECTION)
-        self._write(DEFAULTS + SUB1_SECTION + '[Subsystem]\nnqn = %s\nkxchap-secret = %s\n' % (SUB1, DROPIN_SECRET))
+        self._write(DEFAULTS + SUB1_SECTION + f'[Subsystem]\nnqn = {SUB1}\nkxchap-secret = {DROPIN_SECRET}\n')
         with self.assertLogs(level='WARNING') as captured:
             self.assertEqual(cnf.discovered_params(False, SUB1, SYSTEM_HOSTNQN), {'ctrl-loss-tmo': 900})
-        self.assertIn('Unable to read the parameters of %s' % SUB1, captured.output[0])
+        self.assertIn(f'Unable to read the parameters of {SUB1}', captured.output[0])
 
     def test_an_older_libnvme_gives_no_secret(self):
         '''libnvme before 3.2 cannot match a section, and its defaults are not
@@ -304,9 +304,9 @@ class Test(unittest.TestCase):
         host that connects only what it discovers.'''
         cnf = self._load(
             '[Host]\n'
-            'hostnqn     = %s\n'
-            'hostid      = %s\n'
-            'hostsymname = solo\n' % (HOSTNQN, HOSTID)
+            f'hostnqn     = {HOSTNQN}\n'
+            f'hostid      = {HOSTID}\n'
+            'hostsymname = solo\n'
         )
         self.assertEqual(cnf.get_controllers(True), [])
         self.assertEqual(cnf.hostnqn, HOSTNQN)
@@ -330,10 +330,10 @@ class Test(unittest.TestCase):
         # Two [Host] sections in one file: personas never merge, so this is an
         # error rather than something to resolve.
         self._write(
-            '[Host]\nhostnqn = %s\n'
+            f'[Host]\nhostnqn = {HOSTNQN}\n'
             '[Host]\nhostnqn = nqn.2014-08.org.nvmexpress:uuid:aaaaaaaa-0000-0000-0000-000000000002\n'
             '[Discovery Controller]\n'
-            'controller = transport=tcp;traddr=9.9.9.9;trsvcid=8009\n' % HOSTNQN
+            'controller = transport=tcp;traddr=9.9.9.9;trsvcid=8009\n'
         )
         with self.assertLogs(level='ERROR') as logs:
             self.assertFalse(cnf.reload())
@@ -347,8 +347,8 @@ class Test(unittest.TestCase):
         '''There is no previous configuration to keep the first time round, so
         the daemon starts with nothing configured and must not claim otherwise.'''
         self._write(
-            '[Host]\nhostnqn = %s\n'
-            '[Host]\nhostnqn = nqn.2014-08.org.nvmexpress:uuid:aaaaaaaa-0000-0000-0000-000000000002\n' % HOSTNQN
+            f'[Host]\nhostnqn = {HOSTNQN}\n'
+            '[Host]\nhostnqn = nqn.2014-08.org.nvmexpress:uuid:aaaaaaaa-0000-0000-0000-000000000002\n'
         )
         conf.ConnConf.destroy()
         with self.assertLogs(level='ERROR') as logs:

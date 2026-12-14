@@ -48,7 +48,7 @@ if not python3.found()
     python3 = pymod.find_installation('python', modules:buildtime_modules)
 endif
 python_version = python3.language_version()
-python_version_req = '>=3.6'
+python_version_req = '>=3.9'
 if not python_version.version_compare(python_version_req)
     error('Python @0@ required. Found @1@ instead'.format(python_version_req, python_version))
 endif

@@ -9,14 +9,8 @@
 '''This module defines the Transport Identifier Object, which is used
 throughout nvme-stas to uniquely identify a Controller'''
 
-import inspect
 import hashlib
 from staslib import conf, iputil
-
-# usedforsecurity was added to hashlib.md5 in Python 3.9. Pass it when available
-# to suppress FIPS-mode rejection of MD5 (used here as a non-cryptographic hash).
-# Using **_MD5_KWARGS avoids a static 3.9-only kwarg that would break older Python.
-_MD5_KWARGS = {'usedforsecurity': False} if 'usedforsecurity' in inspect.signature(hashlib.md5).parameters else {}
 
 
 def _hostid_from_hostnqn(hostnqn: str) -> str:
@@ -154,8 +148,9 @@ class TID:
             self._hostnqn,
             self._hostid,
         )
+        # MD5 is not used for security here: usedforsecurity=False keeps FIPS mode from rejecting it
         self._hash = int.from_bytes(
-            hashlib.md5(''.join(self._key).encode('utf-8'), **_MD5_KWARGS).digest(), 'big'
+            hashlib.md5(''.join(self._key).encode('utf-8'), usedforsecurity=False).digest(), 'big'
         )  # We need a consistent hash between restarts
 
         parts = [self._transport, self._traddr, self._trsvcid]

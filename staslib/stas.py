@@ -14,6 +14,7 @@ import sys
 import abc
 import signal
 import logging
+import importlib.resources
 import dasbus.connection
 from gi.repository import Gio, GLib
 from systemd.daemon import notify as sd_notify
@@ -28,41 +29,16 @@ except ImportError:
     GLibUnix = None
 _unix_signal_add = getattr(GLibUnix, 'signal_add', None) or GLib.unix_signal_add
 
-try:
-    # Python 3.9 or later (preferred)
-    from importlib.resources import files as _importlib_files
-except ImportError:
+
+def load_idl(idl_fname):
+    '''Load and return a D-Bus introspection XML file from the staslib package
+    (e.g. 'stafd.idl'). Returns an empty string if the file is not found.'''
     try:
-        # Pre-3.9 backport of importlib.resources (if installed)
-        from importlib_resources import files as _importlib_files
-    except ImportError:
-        _importlib_files = None
+        return importlib.resources.files('staslib').joinpath(idl_fname).read_text()
+    except FileNotFoundError:
+        pass
 
-if _importlib_files is not None:
-
-    def load_idl(idl_fname):
-        '''Load and return a D-Bus introspection XML file from the staslib package
-        (e.g. 'stafd.idl'). Returns an empty string if the file is not found.'''
-        try:
-            return _importlib_files('staslib').joinpath(idl_fname).read_text()
-        except FileNotFoundError:
-            pass
-
-        return ''
-
-else:
-    # Less efficient fallback available on older Python versions
-    import pkg_resources
-
-    def load_idl(idl_fname):
-        '''Load and return a D-Bus introspection XML file from the staslib package
-        (e.g. 'stafd.idl'). Returns an empty string if the file is not found.'''
-        try:
-            return pkg_resources.resource_string('staslib', idl_fname).decode()
-        except (FileNotFoundError, AttributeError):
-            pass
-
-        return ''
+    return ''
 
 
 # ******************************************************************************
