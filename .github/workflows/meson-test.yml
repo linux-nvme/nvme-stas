@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04]
+        os: [ubuntu-26.04]
     steps:
       - name: "CHECKOUT: nvme-stas"
         uses: actions/checkout@v7
@@ -29,7 +29,7 @@ jobs:
 
       - name: "INSTALL: python packages"
         run: |
-          sudo apt-get install --yes --quiet python3-pip python3-wheel python3-systemd python3-pyudev python3-lxml python3-dasbus python3-gi python3-importlib-resources python3-pyfakefs
+          sudo apt-get install --yes --quiet python3-pip python3-wheel python3-systemd python3-pyudev python3-lxml python3-dasbus python3-gi python3-pyfakefs
 
       - name: "INSTALL: documentation packages"
         run: |
@@ -65,9 +65,11 @@ jobs:
           path: .build/meson-logs/*
 
       # meson runs each test file in its own process. Running them all in
-      # one catches tests that depend on each other's state.
+      # one catches tests that depend on each other's state. The tests are
+      # plain unittest, so pytest loads no plugins: the runner image has its
+      # own Python packages, and one registered a plugin that broke pytest.
       - name: "TEST: all tests in one process"
         run: |
           sudo apt-get install python3-pytest
           cp -r .build/staslib/* ./staslib/.
-          python3 -m pytest test/test-*.py
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest test/test-*.py
