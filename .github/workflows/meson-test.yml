@@ -65,9 +65,11 @@ jobs:
           path: .build/meson-logs/*
 
       # meson runs each test file in its own process. Running them all in
-      # one catches tests that depend on each other's state.
+      # one catches tests that depend on each other's state. The tests are
+      # plain unittest, so pytest loads no plugins: the runner image has its
+      # own Python packages, and one registered a plugin that broke pytest.
       - name: "TEST: all tests in one process"
         run: |
           sudo apt-get install python3-pytest
           cp -r .build/staslib/* ./staslib/.
-          python3 -m pytest test/test-*.py
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest test/test-*.py
