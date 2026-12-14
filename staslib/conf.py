@@ -172,7 +172,7 @@ def _to_poll_interval(text):
 
 
 def _to_ip_family(text):
-    return tuple((4 if token == 'ipv4' else 6 for token in _parse_single_val(text).split('+')))
+    return tuple(4 if token == 'ipv4' else 6 for token in _parse_single_val(text).split('+'))
 
 
 # ******************************************************************************

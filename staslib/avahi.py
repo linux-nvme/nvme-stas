@@ -11,7 +11,6 @@ services from the Avahi daemon over D-Bus.
 '''
 
 import socket
-import typing
 import logging
 import dasbus.error
 import dasbus.connection
@@ -410,7 +409,7 @@ class Avahi:
         '''Trigger Avahi daemon via socket activation.'''
         self._kick_avahi_tmr.clear()
 
-    def _remove_service(self, service_to_rm: typing.Tuple[int, int, str, str, str]):
+    def _remove_service(self, service_to_rm: tuple[int, int, str, str, str]):
         service = self._services.pop(service_to_rm, None)
         if service is not None:
             service.close()
@@ -495,7 +494,7 @@ class Avahi:
         _object_path: str,
         _interface_name: str,
         _signal_name: str,
-        args: typing.Tuple[int, int, str, str, str, int],
+        args: tuple[int, int, str, str, str, int],
         *_user_data,
     ):
         service = Service(args, self._change_cb)
@@ -525,7 +524,7 @@ class Avahi:
         _object_path: str,
         _interface_name: str,
         _signal_name: str,
-        args: typing.Tuple[int, int, str, str, str, int],
+        args: tuple[int, int, str, str, str, int],
         *_user_data,
     ):
         (interface, protocol, name, stype, domain, flags) = args
@@ -546,7 +545,7 @@ class Avahi:
         _object_path: str,
         _interface_name: str,
         _signal_name: str,
-        args: typing.Tuple[int, int, str, str, str, str, int, str, int, list, int],
+        args: tuple[int, int, str, str, str, str, int, str, int, list, int],
         *_user_data,
     ):
         (interface, protocol, name, stype, domain, host, aprotocol, address, port, txt, flags) = args
@@ -584,7 +583,7 @@ class Avahi:
         _object_path: str,
         interface_name: str,
         _signal_name: str,
-        args: typing.Tuple[str],
+        args: tuple[str],
         *_user_data,
     ):
         (error,) = args

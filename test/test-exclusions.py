@@ -19,7 +19,7 @@ def libnvme_sandbox():
     "meson test" runs each file in its own process, but pytest runs them all
     in one. The path must be under /tmp.
     '''
-    path = os.path.join(tempfile.gettempdir(), 'nvme-stas-test-%d' % os.getpid())
+    path = os.path.join(tempfile.gettempdir(), f'nvme-stas-test-{os.getpid()}')
     if not os.path.exists(path):
         os.makedirs(path)
         atexit.register(shutil.rmtree, path, ignore_errors=True)

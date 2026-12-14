@@ -132,16 +132,16 @@ class Test(unittest.TestCase):
 
     def test__txt2dict(self):
         txt = [
-            list('NqN=Starfleet'.encode('utf-8')),
-            list('p=tcp'.encode('utf-8')),
+            list(b'NqN=Starfleet'),
+            list(b'p=tcp'),
         ]
         self.assertEqual(avahi._txt2dict(txt), {'nqn': 'Starfleet', 'p': 'tcp'})
 
         txt = [
-            list('Nqn=Starfleet'.encode('utf-8')),
-            list('p='.encode('utf-8')),  # Try with a missing value for p
-            list('blah'.encode('utf-8')),  # Missing '='
-            list('='.encode('utf-8')),  # Just '='
+            list(b'Nqn=Starfleet'),
+            list(b'p='),  # Try with a missing value for p
+            list(b'blah'),  # Missing '='
+            list(b'='),  # Just '='
         ]
         self.assertEqual(avahi._txt2dict(txt), {'nqn': 'Starfleet', 'p': ''})
 

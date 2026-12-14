@@ -93,6 +93,7 @@ select = [
     "F",   # pyflakes
     "E",   # pycodestyle errors
     "W",   # pycodestyle warnings
+    "UP",  # pyupgrade
 ]
 ignore = [
     "E501",  # line too long (handled by formatter)

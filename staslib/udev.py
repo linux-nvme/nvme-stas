@@ -401,7 +401,7 @@ class Udev:
             try:
                 self.__handle_events()
 
-            except EnvironmentError as ex:
+            except OSError as ex:
                 # Exceptions seem to happen in bursts.  So, let's suppress
                 # logging for 2 seconds to avoid filling the syslog.
                 self._log_event_count += 1

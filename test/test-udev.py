@@ -280,7 +280,7 @@ class Test(unittest.TestCase):
         device.attributes = {'subsysnqn': defs.WELL_KNOWN_DISC_NQN.encode('utf-8')}
         self.assertTrue(udev.UDEV.is_dc_device(device))
 
-        device.attributes = {'cntrltype': 'discovery'.encode('utf-8')}
+        device.attributes = {'cntrltype': b'discovery'}
         self.assertTrue(udev.UDEV.is_dc_device(device))
 
         device.attributes = {}
@@ -294,7 +294,7 @@ class Test(unittest.TestCase):
 
         self.assertFalse(udev.UDEV.is_ioc_device(device))
 
-        device.attributes = {'cntrltype': 'io'.encode('utf-8')}
+        device.attributes = {'cntrltype': b'io'}
         self.assertTrue(udev.UDEV.is_ioc_device(device))
 
         device.attributes = {}

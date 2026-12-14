@@ -61,7 +61,7 @@ class Singleton(type):
                 if created is None:
                     # This variable declaration is required to force a
                     # strong reference on the instance.
-                    instance = super(Singleton, cls).__call__(*args, **kwargs)
+                    instance = super().__call__(*args, **kwargs)
                     cls._instances[cls] = (instance, args, kwargs)
                     return instance
 
@@ -69,10 +69,10 @@ class Singleton(type):
 
         if (args or kwargs) and (args, kwargs) != (created_args, created_kwargs):
             raise TypeError(
-                '{name}() already exists and was created with different arguments; '
-                'the ones given here would be ignored. Use {name}() to get the '
-                'existing instance, or {name}.destroy() first to build a new '
-                'one.'.format(name=cls.__name__)
+                f'{cls.__name__}() already exists and was created with different arguments; '
+                f'the ones given here would be ignored. Use {cls.__name__}() to get the '
+                f'existing instance, or {cls.__name__}.destroy() first to build a new '
+                'one.'
             )
 
         return instance
