@@ -1,5 +1,17 @@
 # STorage Appliance Services (STAS)
 
+## Changes with release 3.3
+
+nvme-stas 3.3 is a minor release. It raises the minimum Python version; there are no functional changes.
+
+### Python 3.9 or later is required
+
+The minimum was Python 3.6. nvme-stas 3.x needs libnvme 3.x, which only goes to new distro releases, and those ship Python 3.9 or later. The fallbacks for older versions are gone: `importlib_resources` and `pkg_resources` are no longer used.
+
+### Packaging
+
+* `DISTROS.md` now lists the minimum versions of systemd (247), python3-systemd (234) and Meson (1.0.0). It used to give a systemd version as the minimum for python3-systemd.
+
 ## Changes with release 3.2
 
 ### zeroconf is disabled by default
