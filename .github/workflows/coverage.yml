@@ -10,6 +10,13 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+    # Skipped when a PR changes nothing but these. Pushes to main always
+    # run: Codecov compares the PRs with them.
+    paths-ignore:
+      - '**.md'
+      - '.github/workflows/codeql.yml'
+      - '.github/workflows/linters.yml'
+      - '.github/workflows/meson-test.yml'
   # nvme-stas builds against nvme-cli's HEAD, which changes far more often
   # than nvme-stas does. The weekly run catches a change there that breaks
   # nvme-stas while nothing here moves.
