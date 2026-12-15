@@ -48,6 +48,7 @@ jobs:
           echo "PYTHONPATH=.build:.build/subprojects/nvme-cli/libnvme:/usr/lib/python3/dist-packages" >> $GITHUB_ENV
 
       - name: Show test environment
+        id: environment
         run: |
           echo -e "Build Directory:\n$(ls -laF .build)"
           python3 -VV
@@ -59,6 +60,7 @@ jobs:
           ruff check --diff --no-respect-gitignore .build/stacctl .build/stacd .build/stafctl .build/stafd .build/staslib
 
       - name: "Ruff: format"
-        if: always()
+        # Also when the lint step fails, but not when the setup did
+        if: ${{ !cancelled() && steps.environment.outcome == 'success' }}
         run: |
           ruff format --check --diff --no-respect-gitignore .build/stacctl .build/stacd .build/stafctl .build/stafd .build/staslib
